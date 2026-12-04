@@ -41,12 +41,12 @@ namespace BloogBot.AI.SharedStates
             if (nextWaypointIndex == -1)
             {
                 // Move to the closest waypoint to start.
-                var closestDistance = player.Position.DistanceTo(waypoints[0]);
+                var closestDistance = player.Position.DistanceTo2D(waypoints[0]);
                 nextWaypointIndex = 0;
 
                 for (var i = 1; i < waypoints.Length; i++)
                 {
-                    var distance = player.Position.DistanceTo(waypoints[i]);
+                    var distance = player.Position.DistanceTo2D(waypoints[i]);
                     if (distance < closestDistance)
                     {
                         closestDistance = distance;
@@ -109,14 +109,15 @@ namespace BloogBot.AI.SharedStates
             // Move to the next waypoint.
             stuckHelper.CheckIfStuck();
 
-            var nextWaypoint = waypoints[nextWaypointIndex];
-            player.MoveToward(Navigation.GetNextWaypoint(
-                ObjectManager.MapId, player.Position, nextWaypoint, false));
-
-            if (player.Position.DistanceTo(nextWaypoint) < 5)
+            for (var i = 0; i < waypoints.Length && player.Position.DistanceTo2D(waypoints[nextWaypointIndex]) < 5; i++)
             {
                 NextWaypoint();
             }
+
+            var nextWaypoint = waypoints[nextWaypointIndex];
+            var destination = new Position(nextWaypoint.X, nextWaypoint.Y, player.Position.Z);
+            player.MoveToward(Navigation.GetNextWaypoint(
+                ObjectManager.MapId, player.Position, destination, false));
 
             // If we are stuck getting to the waypoint, skip to the next one.
             if (Environment.TickCount - lastWaypointTime > 30 * 1000)
