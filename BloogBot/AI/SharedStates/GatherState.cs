@@ -18,6 +18,7 @@ namespace BloogBot.AI.SharedStates
 
         int nextWaypointIndex = -1;
         int lastWaypointTime = Environment.TickCount;
+        bool buffAfterCombat;
 
         public GatherState(Stack<IBotState> botStates, IDependencyContainer container)
         {
@@ -61,8 +62,20 @@ namespace BloogBot.AI.SharedStates
                 var target = container.FindThreat();
                 if (target != null)
                 {
+                    buffAfterCombat = true;
                     botStates.Push(container.CreateCombatState(
                         botStates, container, target, /*loot=*/false));
+                    return;
+                }
+            }
+
+            if (buffAfterCombat)
+            {
+                buffAfterCombat = false;
+                var buffSelfState = container.CreateBuffSelfState?.Invoke(botStates, container);
+                if (buffSelfState != null)
+                {
+                    botStates.Push(buffSelfState);
                     return;
                 }
             }

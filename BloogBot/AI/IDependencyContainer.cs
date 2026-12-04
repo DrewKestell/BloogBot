@@ -15,6 +15,8 @@ namespace BloogBot.AI
 
         Func<Stack<IBotState>, IDependencyContainer, WoWUnit, bool, IBotState> CreateCombatState { get; }
 
+        Func<Stack<IBotState>, IDependencyContainer, IBotState> CreateBuffSelfState { get; }
+
         BotSettings BotSettings { get; }
 
         Probe Probe { get; }
