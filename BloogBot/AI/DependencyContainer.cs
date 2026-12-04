@@ -25,6 +25,7 @@ namespace BloogBot.AI
             Func<Stack<IBotState>, IDependencyContainer, WoWUnit, IBotState> createMoveToTargetState,
             Func<Stack<IBotState>, IDependencyContainer, WoWUnit, WoWPlayer, IBotState> createPowerlevelCombatState,
             Func<Stack<IBotState>, IDependencyContainer, WoWUnit, bool, IBotState> createCombatState,
+            Func<Stack<IBotState>, IDependencyContainer, IBotState> createBuffSelfState,
             BotSettings botSettings,
             Probe probe,
             IEnumerable<Hotspot> hotspots)
@@ -35,6 +36,7 @@ namespace BloogBot.AI
             CreateMoveToTargetState = createMoveToTargetState;
             CreatePowerlevelCombatState = createPowerlevelCombatState;
             CreateCombatState = createCombatState;
+            CreateBuffSelfState = createBuffSelfState;
             BotSettings = botSettings;
             Probe = probe;
             Hotspots = hotspots;
@@ -47,6 +49,8 @@ namespace BloogBot.AI
         public Func<Stack<IBotState>, IDependencyContainer, WoWUnit, WoWPlayer, IBotState> CreatePowerlevelCombatState { get; }
 
         public Func<Stack<IBotState>, IDependencyContainer, WoWUnit, bool, IBotState> CreateCombatState { get; }
+
+        public Func<Stack<IBotState>, IDependencyContainer, IBotState> CreateBuffSelfState { get; }
 
         public BotSettings BotSettings { get; }
 

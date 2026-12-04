@@ -30,6 +30,8 @@ namespace ElementalShamanBot
             WoWUnit target,
             bool loot = true) => new CombatState(botStates, container, target, loot);
 
+        IBotState CreateBuffSelfState(Stack<IBotState> botStates, IDependencyContainer container) => null;
+
         public IDependencyContainer GetDependencyContainer(BotSettings botSettings, Probe probe, IEnumerable<Hotspot> hotspots) =>
             new DependencyContainer(
                 AdditionalTargetingCriteria,
@@ -37,6 +39,7 @@ namespace ElementalShamanBot
                 CreateMoveToTargetState,
                 CreatePowerlevelCombatState,
                 CreateCombatState,
+                CreateBuffSelfState,
                 botSettings,
                 probe,
                 hotspots);
