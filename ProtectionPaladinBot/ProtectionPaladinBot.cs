@@ -30,6 +30,9 @@ namespace ProtectionPaladinBot
             WoWUnit target,
             bool loot) => new CombatState(botStates, container, target, loot);
 
+        IBotState CreateBuffSelfState(Stack<IBotState> botStates, IDependencyContainer container) =>
+            new BuffSelfState(botStates, container);
+
         public IDependencyContainer GetDependencyContainer(BotSettings botSettings, Probe probe, IEnumerable<Hotspot> hotspots) =>
             new DependencyContainer(
                 AdditionalTargetingCriteria,
@@ -37,6 +40,7 @@ namespace ProtectionPaladinBot
                 CreateMoveToTargetState,
                 CreatePowerlevelCombatState,
                 CreateCombatState,
+                CreateBuffSelfState,
                 botSettings,
                 probe,
                 hotspots);
