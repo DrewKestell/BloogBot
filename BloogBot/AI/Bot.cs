@@ -604,70 +604,72 @@ namespace BloogBot.AI
                         }
 
                         var currentHotspot = container.GetCurrentHotspot();
-
-                        // if equipment needs to be repaired
-                        int mainhandDurability = Inventory.GetEquippedItem(EquipSlot.MainHand)?.DurabilityPercentage ?? 100;
-                        int offhandDurability = Inventory.GetEquippedItem(EquipSlot.Ranged)?.DurabilityPercentage ?? 100;
-
-                        // offhand throwns don't have durability, but instead register `-2147483648`.
-                        // This is a workaround to prevent that from causing us to get caught in a loop.
-                        // We default to a durability value of 100 for items that are null because 100 will register them as not needing repaired.
-                        if ((mainhandDurability <= 20 && mainhandDurability > -1 || (offhandDurability <= 20 && offhandDurability > -1)) && currentHotspot.RepairVendor != null && !container.RunningErrands)
+                        if (botStates.LastOrDefault() is GrindState && currentHotspot != null)
                         {
-                            ShapeshiftToHumanForm(container);
-                            PopStackToBaseState();
+                            // if equipment needs to be repaired
+                            int mainhandDurability = Inventory.GetEquippedItem(EquipSlot.MainHand)?.DurabilityPercentage ?? 100;
+                            int offhandDurability = Inventory.GetEquippedItem(EquipSlot.Ranged)?.DurabilityPercentage ?? 100;
 
-                            container.RunningErrands = true;
-
-                            if (currentHotspot.TravelPath != null)
+                            // offhand throwns don't have durability, but instead register `-2147483648`.
+                            // This is a workaround to prevent that from causing us to get caught in a loop.
+                            // We default to a durability value of 100 for items that are null because 100 will register them as not needing repaired.
+                            if ((mainhandDurability <= 20 && mainhandDurability > -1 || (offhandDurability <= 20 && offhandDurability > -1)) && currentHotspot.RepairVendor != null && !container.RunningErrands)
                             {
-                                botStates.Push(new TravelState(botStates, container, currentHotspot.TravelPath.Waypoints, 0));
-                                botStates.Push(new MoveToPositionState(botStates, container, currentHotspot.TravelPath.Waypoints[0]));
+                                ShapeshiftToHumanForm(container);
+                                PopStackToBaseState();
+
+                                container.RunningErrands = true;
+
+                                if (currentHotspot.TravelPath != null)
+                                {
+                                    botStates.Push(new TravelState(botStates, container, currentHotspot.TravelPath.Waypoints, 0));
+                                    botStates.Push(new MoveToPositionState(botStates, container, currentHotspot.TravelPath.Waypoints[0]));
+                                }
+
+                                // Since we are repairing, might as well sell items.
+                                botStates.Push(new SellItemsState(botStates, container, currentHotspot.RepairVendor.Name));
+
+                                botStates.Push(new RepairEquipmentState(botStates, container, currentHotspot.RepairVendor.Name));
+                                botStates.Push(new MoveToPositionState(botStates, container, currentHotspot.RepairVendor.Position));
+                                container.CheckForTravelPath(botStates, true);
                             }
 
-                            // Since we are repairing, might as well sell items.
-                            botStates.Push(new SellItemsState(botStates, container, currentHotspot.RepairVendor.Name));
-
-                            botStates.Push(new RepairEquipmentState(botStates, container, currentHotspot.RepairVendor.Name));
-                            botStates.Push(new MoveToPositionState(botStates, container, currentHotspot.RepairVendor.Position));
-                            container.CheckForTravelPath(botStates, true);
-                        }
-
-                        // if inventory is full
-                        if (Inventory.CountFreeSlots(false) == 0 &&
-                            (
-                                // We can sell items at any of them.
-                                currentHotspot.Innkeeper != null ||
-                                currentHotspot.RepairVendor != null ||
-                                currentHotspot.AmmoVendor != null
-                            ) &&
-                            !container.RunningErrands)
-                        {
-                            ShapeshiftToHumanForm(container);
-                            PopStackToBaseState();
-
-                            container.RunningErrands = true;
-
-                            if (currentHotspot.TravelPath != null)
+                            // if inventory is full
+                            if (Inventory.CountFreeSlots(false) == 0 &&
+                                (
+                                    // We can sell items at any of them.
+                                    currentHotspot.Innkeeper != null ||
+                                    currentHotspot.RepairVendor != null ||
+                                    currentHotspot.AmmoVendor != null
+                                ) &&
+                                !container.RunningErrands)
                             {
-                                botStates.Push(new TravelState(botStates, container, currentHotspot.TravelPath.Waypoints, 0));
-                                botStates.Push(new MoveToPositionState(botStates, container, currentHotspot.TravelPath.Waypoints[0]));
-                            }
+                                ShapeshiftToHumanForm(container);
+                                PopStackToBaseState();
 
-                            // Find a vendor to sell items.
-                            Npc vendor = currentHotspot.Innkeeper;
-                            if (vendor == null)
-                            {
-                                vendor = currentHotspot.RepairVendor;
-                            }
-                            if (vendor == null)
-                            {
-                                vendor = currentHotspot.AmmoVendor;
-                            }
+                                container.RunningErrands = true;
 
-                            botStates.Push(new SellItemsState(botStates, container, vendor.Name));
-                            botStates.Push(new MoveToPositionState(botStates, container, vendor.Position));
-                            container.CheckForTravelPath(botStates, true);
+                                if (currentHotspot.TravelPath != null)
+                                {
+                                    botStates.Push(new TravelState(botStates, container, currentHotspot.TravelPath.Waypoints, 0));
+                                    botStates.Push(new MoveToPositionState(botStates, container, currentHotspot.TravelPath.Waypoints[0]));
+                                }
+
+                                // Find a vendor to sell items.
+                                Npc vendor = currentHotspot.Innkeeper;
+                                if (vendor == null)
+                                {
+                                    vendor = currentHotspot.RepairVendor;
+                                }
+                                if (vendor == null)
+                                {
+                                    vendor = currentHotspot.AmmoVendor;
+                                }
+
+                                botStates.Push(new SellItemsState(botStates, container, vendor.Name));
+                                botStates.Push(new MoveToPositionState(botStates, container, vendor.Position));
+                                container.CheckForTravelPath(botStates, true);
+                            }
                         }
 
                         if (botStates.Count > 0)

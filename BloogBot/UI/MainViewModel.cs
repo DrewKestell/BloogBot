@@ -133,6 +133,7 @@ namespace BloogBot.UI
 
         void Start()
         {
+            botSettings.LastUsedBotType = BotSettings.BotType.Grinding;
             // Save current grinding hotspot ID to file.
             SaveSettings();
 
@@ -301,6 +302,9 @@ namespace BloogBot.UI
 
         void StartPowerlevel()
         {
+            botSettings.LastUsedBotType = BotSettings.BotType.Powerlevel;
+            SaveSettings();
+
             var container = CurrentBot.GetDependencyContainer(botSettings, probe, Hotspots);
 
             void stopCallback()
@@ -826,6 +830,7 @@ namespace BloogBot.UI
 
         void StartGathering()
         {
+            botSettings.LastUsedBotType = BotSettings.BotType.Gathering;
             // Save current grinding hotspot ID to file.
             SaveSettings();
 
